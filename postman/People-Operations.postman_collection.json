@@ -1,0 +1,430 @@
+
+{
+  "info": {
+    "_postman_id": "81b2f630-2c67-4e52-8e11-5d3bbac30101",
+    "name": "People Operations - Leave Management API",
+    "description": "API testing collection for the Employee Leave Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:5000/api"},
+    {"key": "adminEmail", "value": "admin@leave.test"},
+    {"key": "adminPassword", "value": "AdminDemo@2026"},
+    {"key": "employeeEmail", "value": "employee@leave.test"},
+    {"key": "employeePassword", "value": "EmployeeDemo@2026"},
+    {"key": "adminToken", "value": ""},
+    {"key": "employeeToken", "value": ""},
+    {"key": "leaveId", "value": ""},
+    {"key": "startDate", "value": ""},
+    {"key": "endDate", "value": ""},
+    {"key": "rejectLeaveId", "value": ""},
+    {"key": "rejectStartDate", "value": ""},
+    {"key": "rejectEndDate", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health check successful', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Admin login successful', function () { pm.response.to.have.status(200); pm.expect(data.success).to.eql(true); pm.expect(data.user.role).to.eql('admin'); });",
+              "if (data.token) pm.collectionVariables.set('adminToken', data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Employee Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{employeeEmail}}\",\"password\":\"{{employeePassword}}\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Employee login successful', function () { pm.response.to.have.status(200); pm.expect(data.success).to.eql(true); pm.expect(data.user.role).to.eql('employee'); });",
+              "if (data.token) pm.collectionVariables.set('employeeToken', data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Employee Profile",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{employeeToken}}"}],
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Employee profile verified', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().user.role).to.eql('employee'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Employee Leave Summary",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{employeeToken}}"}],
+        "url": "{{baseUrl}}/leaves/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Employee summary loaded', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().summary).to.have.property('total'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Employee Leave History",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{employeeToken}}"}],
+        "url": "{{baseUrl}}/leaves?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Employee leave history loaded', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('requests'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Submit Leave Request",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const start = new Date();",
+              "start.setDate(start.getDate() + 100 + Math.floor(Math.random() * 300));",
+              "const end = new Date(start);",
+              "end.setDate(end.getDate() + 1);",
+              "const fmt = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');",
+              "pm.collectionVariables.set('startDate', fmt(start));",
+              "pm.collectionVariables.set('endDate', fmt(end));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Leave request submitted', function () { pm.response.to.have.status(201); pm.expect(data.success).to.eql(true); });",
+              "if (data.leave) pm.collectionVariables.set('leaveId', data.leave.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{employeeToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"startDate\":\"{{startDate}}\",\"endDate\":\"{{endDate}}\",\"reason\":\"Postman API integration testing\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves"
+      }
+    },
+    {
+      "name": "08 - Admin All Leave Requests",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
+        "url": "{{baseUrl}}/leaves?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin can view all requests', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('requests'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Admin Leave Summary",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
+        "url": "{{baseUrl}}/leaves/summary"
+      }
+    },
+    {
+      "name": "10 - Admin Approve Request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"approved\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves/{{leaveId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin approval successful', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().leave.status).to.eql('approved'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Prevent Duplicate Processing",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"rejected\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves/{{leaveId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Already processed request cannot be changed', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Employee Cannot Approve",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{employeeToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"rejected\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves/{{leaveId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Employee approval access is forbidden', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Invalid Date Validation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{employeeToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"startDate\":\"2026-12-31\",\"endDate\":\"2026-12-30\",\"reason\":\"Invalid date testing\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid date range is rejected', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Overlapping Leave Prevention",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{employeeToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"startDate\":\"{{startDate}}\",\"endDate\":\"{{endDate}}\",\"reason\":\"Overlapping date test\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Overlapping leave is rejected', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Submit Request for Rejection",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const start = new Date();",
+              "start.setDate(start.getDate() + 500 + Math.floor(Math.random() * 300));",
+              "const end = new Date(start);",
+              "end.setDate(end.getDate() + 1);",
+              "const fmt = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');",
+              "pm.collectionVariables.set('rejectStartDate', fmt(start));",
+              "pm.collectionVariables.set('rejectEndDate', fmt(end));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.test('Second leave request submitted', function () { pm.response.to.have.status(201); });",
+              "if (data.leave) pm.collectionVariables.set('rejectLeaveId', data.leave.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{employeeToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"startDate\":\"{{rejectStartDate}}\",\"endDate\":\"{{rejectEndDate}}\",\"reason\":\"Postman rejection workflow test\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves"
+      }
+    },
+    {
+      "name": "16 - Admin Reject Request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"rejected\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{baseUrl}}/leaves/{{rejectLeaveId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin rejection successful', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().leave.status).to.eql('rejected'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
