@@ -662,12 +662,33 @@ Refer to `database/schema.sql` for the complete database schema.
 
 
 
+
+
+
 ## Application Screenshots
 
+### Login Page
+![Login Page](screenshots/login-page.png)
 
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
-Application screenshots are available in the `screenshots` directory.
+### Employee Dashboard
+![Employee Dashboard](screenshots/employee-dashboard.png)
 
+### Leave Application Form
+![Leave Application Form](screenshots/leave-application.png)
+
+### Leave History
+![Leave History](screenshots/leave-history.png)
+
+### API Testing Evidence
+
+All 16 API testing screenshots are available here:
+
+[View API Testing Screenshots](screenshots/api-testing/)
+
+[View Postman Collection](postman/People-Operations.postman_collection.json)
 
 
 \---
