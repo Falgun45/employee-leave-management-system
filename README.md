@@ -1,6 +1,6 @@
 
 
-\# People Operations — Employee Leave Management System
+# People Operations — Employee Leave Management System
 
 
 
@@ -16,7 +16,7 @@ The application provides a secure workspace for employees to submit and track le
 
 
 
-\## Project Overview
+## Project Overview
 
 
 
@@ -24,7 +24,7 @@ People Operations is designed to simplify employee leave management through a ce
 
 
 
-\### Employee Features
+### Employee Features
 
 
 
@@ -44,7 +44,7 @@ People Operations is designed to simplify employee leave management through a ce
 
 
 
-\### Admin Features
+### Admin Features
 
 
 
@@ -68,7 +68,7 @@ People Operations is designed to simplify employee leave management through a ce
 
 
 
-\## Technology Stack
+## Technology Stack
 
 
 
@@ -104,7 +104,7 @@ People Operations is designed to simplify employee leave management through a ce
 
 
 
-\## Project Structure
+## Project Structure
 
 
 
@@ -186,7 +186,7 @@ employee-leave-management/
 
 
 
-\## Prerequisites
+## Prerequisites
 
 
 
@@ -206,11 +206,11 @@ Install the following software before running the project:
 
 
 
-\## Installation and Setup
+## Installation and Setup
 
 
 
-\### 1. Clone the Repository
+### 1. Clone the Repository
 
 
 
@@ -224,7 +224,7 @@ cd employee-leave-management
 
 
 
-\### 2. Create the Database
+### 2. Create the Database
 
 
 
@@ -240,7 +240,7 @@ CREATE DATABASE employee\_leave\_db;
 
 
 
-\### 3. Import Database Schema
+### 3. Import Database Schema
 
 
 
@@ -260,7 +260,7 @@ This creates the required Users and Leave Requests tables and indexes.
 
 
 
-\### 4. Configure the Backend
+### 4. Configure the Backend
 
 
 
@@ -340,7 +340,7 @@ CLIENT\_URL=http://localhost:5173
 
 
 
-\### 5. Create Demo Accounts
+### 5. Create Demo Accounts
 
 
 
@@ -388,7 +388,7 @@ These accounts are intended only for local demonstration and testing.
 
 
 
-\### 6. Start the Backend
+### 6. Start the Backend
 
 
 
@@ -424,7 +424,7 @@ http://localhost:5000/api/health
 
 
 
-\### 7. Configure the Frontend
+### 7. Configure the Frontend
 
 
 
@@ -466,7 +466,7 @@ VITE\_API\_URL=http://localhost:5000/api
 
 
 
-\### 8. Start the Frontend
+### 8. Start the Frontend
 
 
 
@@ -494,7 +494,7 @@ http://localhost:5173
 
 
 
-\## REST API Documentation
+## REST API Documentation
 
 
 
@@ -510,7 +510,7 @@ http://localhost:5000/api
 
 
 
-\### Authentication
+### Authentication
 
 
 
@@ -524,7 +524,7 @@ http://localhost:5000/api
 
 
 
-\### Leave Management
+### Leave Management
 
 
 
@@ -558,7 +558,7 @@ Authorization: Bearer YOUR\_JWT\_TOKEN
 
 
 
-\## Business Logic
+## Business Logic
 
 
 
@@ -586,7 +586,7 @@ The following business rules are implemented:
 
 
 
-\## Security Features
+## Security Features
 
 
 
@@ -614,7 +614,7 @@ The following business rules are implemented:
 
 
 
-\## API Testing
+## API Testing
 
 
 
@@ -630,11 +630,11 @@ The Postman collection and API testing screenshots are provided in the `postman`
 
 
 
-\## Database Design
+## Database Design
 
 
 
-\### Users Table
+### Users Table
 
 
 
@@ -642,7 +642,7 @@ Stores employee and administrator information.
 
 
 
-\### Leave Requests Table
+### Leave Requests Table
 
 
 
@@ -662,7 +662,7 @@ Refer to `database/schema.sql` for the complete database schema.
 
 
 
-\## Application Screenshots
+## Application Screenshots
 
 
 
@@ -674,7 +674,7 @@ Application screenshots are available in the `screenshots` directory.
 
 
 
-\## Future Enhancements
+## Future Enhancements
 
 
 
@@ -694,7 +694,7 @@ Application screenshots are available in the `screenshots` directory.
 
 
 
-\## Project Objective
+## Project Objective
 
 
 
